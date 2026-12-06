@@ -127,11 +127,11 @@ function countCompleteSets(hand) {
   }
   for (var s = 0; s < 3; s++) {
     for (var r = 0; r + 2 < 9; r++) {
-      var i = s * 9 + r
-      while (c[i] > 0 && c[i + 1] > 0 && c[i + 2] > 0) {
-        c[i]--
-        c[i + 1]--
-        c[i + 2]--
+      var idx = s * 9 + r
+      while (c[idx] > 0 && c[idx + 1] > 0 && c[idx + 2] > 0) {
+        c[idx]--
+        c[idx + 1]--
+        c[idx + 2]--
         sets++
       }
     }

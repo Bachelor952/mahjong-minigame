@@ -86,12 +86,10 @@ RoomScene.prototype.isOwner = function () {
 }
 
 RoomScene.prototype.addBot = function () {
-  var self = this
   this.adapter.addBot().catch(function (e) { widget.toast(e.message) })
 }
 
 RoomScene.prototype.start = function () {
-  var self = this
   if (this.room && this.room.finished) {
     widget.toast('已打满 10 局，房间即将解散')
     return
@@ -101,10 +99,13 @@ RoomScene.prototype.start = function () {
 
 RoomScene.prototype.invite = function () {
   var main = this.main
+  var code = this.adapter.code
+  // 顺带把系统菜单的分享信息指到本房间（否则右上角分享出去还是主菜单那条）
+  main.shareInfo = { title: '来打麻将！房间号 ' + code, query: 'room=' + code }
   try {
     wx.shareAppMessage({
-      title: '来打麻将！房间号 ' + this.adapter.code,
-      query: 'room=' + this.adapter.code,
+      title: '来打麻将！房间号 ' + code,
+      query: 'room=' + code,
     })
   } catch (e) {
     widget.toast('当前环境不支持分享')

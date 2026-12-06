@@ -289,7 +289,7 @@ function startGame(room, ctx) {
   if (room.finished || room.gamesPlayed >= RULE.MAX_HANDS) {
     throw GameError('本房间最多打 ' + RULE.MAX_HANDS + ' 局，即将解散')
   }
-  if (room.seats.some(function (s) { return !s })) throw GameError('人数未满 4 人')
+  if (!seatsFull(room)) throw GameError('人数未满 4 人')
   room.scores = room.scores || [0, 0, 0, 0] // 旧文档兼容
   room.rejoinMap = room.rejoinMap || {}
   room.suspended = false
@@ -995,7 +995,7 @@ function myTurnOptions(room, seat) {
 /** 房主恢复暂停的对局：需人已满；行动计时重开，避免恢复瞬间被托管 */
 function resumeRoom(room, ctx) {
   if (!room.suspended) throw GameError('对局未在暂停中')
-  if (room.seats.some(function (s) { return !s })) throw GameError('人数未满 4 人，先添加 AI 或等待玩家加入')
+  if (!seatsFull(room)) throw GameError('人数未满 4 人，先添加 AI 或等待玩家加入')
   room.suspended = false
   var st = room.state
   if (st && st.phase === 'claim' && st.claim) {

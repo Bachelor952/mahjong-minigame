@@ -631,7 +631,6 @@ GameScene.prototype.updateDissolve = function () {
   if (!room || !room.finished || room.dissolved || this._dissolvedHandled) return
   if (this.now() < (room.dissolveAt || 0)) return
   this._dissolvedHandled = true
-  var main = this.main
   if (this.adapter.dissolve) this.adapter.dissolve()
   this.exitToMenu()
   widget.toast('10 局已打完，房间解散')

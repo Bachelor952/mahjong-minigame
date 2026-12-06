@@ -186,16 +186,16 @@ for (var it3 = 0; it3 < 3000; it3++) {
   var eng = core.tingTiles(toTiles(hand), meld3)
   var cc = new Array(34).fill(0)
   hand.forEach(function (i) { cc[i]++ })
-  var ref = []
+  var want = [] // 听表基准（与上面两处的 var ref 同作用域，换个名字避免重复声明）
   for (var t = 0; t < 34; t++) {
     if (cc[t] >= 4) continue
     cc[t]++
-    if (bruteCan(cc, 4 - meld3)) ref.push(t)
+    if (bruteCan(cc, 4 - meld3)) want.push(t)
     cc[t]--
   }
   tingTested++
-  if (eng.length !== ref.length || eng.some(function (v, i) { return v !== ref[i] })) {
-    fails.push('ting差分: engine=[' + eng + '] ref=[' + ref + '] 下标[' + hand + '] melds=' + meld3)
+  if (eng.length !== want.length || eng.some(function (v, i) { return v !== want[i] })) {
+    fails.push('ting差分: engine=[' + eng + '] ref=[' + want + '] 下标[' + hand + '] melds=' + meld3)
     if (fails.length > 30) break
   }
 }

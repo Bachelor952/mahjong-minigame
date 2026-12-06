@@ -16,20 +16,6 @@ function mkPlayer(openid) {
   return { openid: openid, nickname: openid, avatar: '', isBot: false }
 }
 
-// 模拟云函数动作（与 index.js 行为一致）
-function act(room, action, openid) {
-  switch (action.op) {
-    case 'join': return engine.joinRoom(room, mkPlayer(openid), action.via)
-    case 'leave': return engine.leaveRoom(room, engine.seatOfOpenid(room, openid))
-    case 'kick': return engine.kickSeat(room, action.seat, openid)
-    case 'addBot': return engine.addBotSeat(room)
-    case 'start':
-    case 'next': return engine.startGame(room, ctx(action.now))
-    case 'resume': return engine.resumeRoom(room, ctx(action.now))
-    case 'tick': return engine.applyAction(room, 0, { type: 'tick' }, ctx(action.now))
-  }
-}
-
 console.log('== 全链路：胡家坐庄 ==')
 {
   const room = engine.createRoom(mkPlayer('A'), ctx(0))

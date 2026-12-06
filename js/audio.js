@@ -205,14 +205,6 @@ function playBgm() {
   }
 }
 
-/** 停 BGM（目前仅静音/销毁用；业务侧不主动停） */
-function stopBgm() {
-  _bgmWanted = false
-  if (!_ok || !_bgmStarted) return
-  try { _bgm.stop() } catch (e) {}
-  _bgmStarted = false
-}
-
 /** 首次触摸兜底：若 BGM 还没真正起播（autoplay 被拦/资源慢），借这次手势起播 */
 function ensureBgm() {
   if (_bgmWanted && !_bgmStarted) playBgm()

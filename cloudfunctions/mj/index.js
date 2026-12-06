@@ -96,8 +96,10 @@ async function withRoom(code, fn) {
       lastErr = e
     }
   }
-  // 退化路径：无事务读改写
-  const res = await db.collection('rooms').doc(code).get()
+  // 退化路径：无事务读改写（前因记在报错里，方便对云函数日志）
+  const res = await db.collection('rooms').doc(code).get().catch(e => {
+    throw engine.GameError('房间不存在' + (lastErr ? '（事务重试 3 次未成功：' + String((lastErr && (lastErr.errMsg || lastErr.message)) || lastErr).slice(0, 60) + '）' : ''))
+  })
   if (!res.data) throw engine.GameError('房间不存在')
   const room = res.data
   const result = fn(room)
@@ -135,11 +137,13 @@ async function joinRoom(event, openid) {
   return { ok: true, code: code, openid: openid, room: res.data }
 }
 
-async function roomOp(event, openid, fn) {
+async function roomOp(event, openid, fn, requireOwner) {
   const code = code0(event)
   const r = await withRoom(code, room => {
     const seat = engine.seatOfOpenid(room, openid)
     if (seat < 0) throw engine.GameError('你不在房间里')
+    // 界面已经把这些按钮对非房主置灰，这里补齐服务端校验（客户端可以被改）
+    if (requireOwner) checkOwner(room, openid)
     return fn(room, seat)
   })
   const res = await db.collection('rooms').doc(code).get()
@@ -225,9 +229,9 @@ exports.main = async (event) => {
       case 'joinRoom':
         return await joinRoom(event, OPENID)
       case 'addBot':
-        return await roomOp(event, OPENID, (room) => engine.addBotSeat(room))
+        return await roomOp(event, OPENID, (room) => engine.addBotSeat(room), true)
       case 'removeBot':
-        return await roomOp(event, OPENID, (room) => engine.removeBotSeat(room, event.seat))
+        return await roomOp(event, OPENID, (room) => engine.removeBotSeat(room, event.seat), true)
       case 'kick':
         return await roomOp(event, OPENID, (room) => {
           if (typeof event.seat !== 'number' || event.seat < 0 || event.seat > 3 || event.seat % 1 !== 0) {
@@ -236,9 +240,9 @@ exports.main = async (event) => {
           engine.kickSeat(room, event.seat, OPENID)
         })
       case 'start':
-        return await roomOp(event, OPENID, (room) => engine.startGame(room, { now: Date.now(), rand: Math.random }))
+        return await roomOp(event, OPENID, (room) => engine.startGame(room, { now: Date.now(), rand: Math.random }), true)
       case 'next':
-        return await roomOp(event, OPENID, (room) => engine.startGame(room, { now: Date.now(), rand: Math.random }))
+        return await roomOp(event, OPENID, (room) => engine.startGame(room, { now: Date.now(), rand: Math.random }), true)
       case 'resume':
         return await roomOp(event, OPENID, (room, seat) => {
           if (room.ownerSeat !== seat) throw engine.GameError('只有房主可以继续游戏')

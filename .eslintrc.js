@@ -34,4 +34,13 @@ module.exports = {
     'no-fallthrough': 'warn',
     'no-console': 'off',
   },
+  overrides: [
+    {
+      files: ['tools/*.js'],
+      rules: {
+        // 测试脚本按段落就地定义小函数是可读的写法，不强制提到文件根
+        'no-inner-declarations': 'off',
+      },
+    },
+  ],
 }
