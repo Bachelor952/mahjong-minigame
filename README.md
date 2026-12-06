@@ -123,7 +123,7 @@
 │   ├── liang-e2e.js               // 亮牌按钮全链路
 │   ├── gen-audio.js               // 合成音效 wav
 │   └── gen-voice.js               // SAPI 合成中文喊词 wav
-├── .github/workflows/ci.yml       // push / PR 自动 npm test（Node 18 / 20 / 22）
+├── .github/workflows/ci.yml       // push / PR 自动 npm test（Node 20 / 22 / 24）
 ├── package.json                   // 只有 scripts，运行时零依赖
 └── LICENSE                        // MIT（第三方素材授权在文件末尾单独列明）
 ```
@@ -158,7 +158,7 @@ node tools/ci.js --only sim,win-diff   # 只跑名字里含 sim / win-diff 的
 | `liang-e2e.js` | 亮牌按钮全链路 |
 | `sync.js` | 引擎副本一致性 |
 
-CI（`.github/workflows/ci.yml`）在每次 push / PR 上用 Node 18 / 20 / 22 各跑一遍 `tools/ci.js`，另有一个建议性的 ESLint job。
+CI（`.github/workflows/ci.yml`）在每次 push / PR 上用 Node 20 / 22 / 24 各跑一遍 `tools/ci.js`，另有一个 ESLint job（0 error 才算过）。
 
 ## 改游戏逻辑须知
 

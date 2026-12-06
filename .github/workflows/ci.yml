@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['18', '20', '22']
+        node: ['20', '22', '24']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,13 +24,13 @@ jobs:
         run: node tools/ci.js
 
   lint:
-    name: ESLint（建议性）
+    name: ESLint
     runs-on: ubuntu-latest
-    continue-on-error: true   # 规则集还在收紧阶段，先不做成硬门禁
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
       # 测试本身零依赖，只有这个 job 需要 eslint，所以用 npx 临时拉取
-      - run: npx --yes eslint@8.57.0 game.js js cloudfunctions/mj openDataContext tools
+      - name: Lint
+        run: npx --yes eslint@8.57.0 game.js js cloudfunctions/mj openDataContext tools
