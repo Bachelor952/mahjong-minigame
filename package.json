@@ -1,0 +1,21 @@
+{
+  "name": "mahjong-minigame",
+  "version": "1.0.0",
+  "private": true,
+  "description": "微信小游戏 · 简化规则麻将（碰/杠/自摸胡，纯风赖将一九），单机 AI 练习 + 云开发联机对战",
+  "scripts": {
+    "test": "node tools/ci.js",
+    "sim": "node tools/sim.js 500",
+    "sync": "node tools/sync.js --apply",
+    "sync:check": "node tools/sync.js --check",
+    "lint": "eslint game.js js cloudfunctions/mj openDataContext tools",
+    "gen:audio": "node tools/gen-audio.js",
+    "gen:voice": "node tools/gen-voice.js"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

@@ -7,6 +7,9 @@ project.private.config.json
 # Claude Code 本地权限配置
 .claude/settings.local.json
 
+# 背景音乐不入库（授权因曲而异，自备一首循环音乐放到这里即可，见 README）
+assets/audio/bgm.mp3
+
 # 临时产物 / 日志
 *.log
 npm-debug.log*

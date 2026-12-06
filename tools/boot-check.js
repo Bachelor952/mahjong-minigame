@@ -35,13 +35,16 @@ function makeCanvas(name) {
 
 let toastLog = []
 let modalLog = []
-const kvStore = {}
+// seenHelp 预置为已看过：否则首次进菜单会自动弹玩法说明，把测试的第一次点击吞掉
+const kvStore = { seenHelp: '1' }
 
 global.wx = {
   createCanvas: () => makeCanvas('main'),
   getSystemInfoSync: () => ({ screenWidth: 800, screenHeight: 375, pixelRatio: 2 }),
   getStorageSync: (k) => (k in kvStore ? kvStore[k] : ''),
   setStorageSync: (k, v) => { kvStore[k] = v },
+  getNetworkType: (o) => { o && o.success && o.success({ networkType: 'wifi' }) },
+  onNetworkStatusChange: () => {},
   onTouchStart: (f) => { global.wx.__touchStart = f },
   onTouchMove: (f) => { global.wx.__touchMove = f },
   onTouchEnd: (f) => { global.wx.__touchEnd = f },

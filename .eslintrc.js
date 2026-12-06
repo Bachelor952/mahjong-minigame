@@ -1,31 +1,37 @@
 /*
- * Eslint config file
- * Documentation: https://eslint.org/docs/user-guide/configuring/
- * Install the Eslint extension before using this feature.
+ * ESLint 配置
+ * 代码全部是 CommonJS（云函数是 Node CJS、小游戏对 require 支持最稳），所以 sourceType 用 script
  */
 module.exports = {
+  root: true,
   env: {
-    es6: true,
+    es2021: true,
     browser: true,
     node: true,
   },
-  ecmaFeatures: {
-    modules: true,
-  },
   parserOptions: {
-    ecmaVersion: 2018,
-    sourceType: 'module',
+    ecmaVersion: 2021,
+    sourceType: 'script',
   },
   globals: {
-    wx: true,
-    App: true,
-    Page: true,
-    getCurrentPages: true,
-    getApp: true,
-    Component: true,
-    requirePlugin: true,
-    requireMiniProgram: true,
+    wx: 'readonly',
+    GameGlobal: 'readonly',
+    App: 'readonly',
+    Page: 'readonly',
+    Component: 'readonly',
+    getCurrentPages: 'readonly',
+    requirePlugin: 'readonly',
+    requireMiniProgram: 'readonly',
+    sharedCanvas: 'readonly',
   },
-  // extends: 'eslint:recommended',
-  rules: {},
+  extends: 'eslint:recommended',
+  rules: {
+    // 本项目里空 catch 是常见的「拿不到就算了」写法
+    'no-empty': ['warn', { allowEmptyCatch: true }],
+    // 大量 wx.xxx 回调里的 unused 参数/变量先降级为警告，逐步清理
+    'no-unused-vars': ['warn', { args: 'none' }],
+    'no-useless-escape': 'warn',
+    'no-fallthrough': 'warn',
+    'no-console': 'off',
+  },
 }

@@ -121,3 +121,5 @@ if (fails.length) {
   process.exit(1)
 }
 console.log('横屏布局几何检查通过 ✓（' + SIZES.length + ' 种尺寸 × 5 种副露状态）')
+// 引入 game.js 会拉起 main 的 rAF/setTimeout 回退链，mock 环境下不会自然排空，主动退出
+process.exit(0)

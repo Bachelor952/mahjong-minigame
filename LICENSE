@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2026 Bachelor952
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Third-party assets are NOT covered by the MIT license above:
+
+* `assets/tiles/*.png` — tile artwork from https://github.com/lietxia/mahjong_graphic
+  (default style, "M+" license, commercial use permitted under its terms).
+  See that repository for the exact attribution/redistribution conditions.
+* Sound-effect synthesis formulas in `tools/gen-audio.js` are adapted from
+  https://github.com/wangchaozhi/3DChinese-Mahjong (MIT). The generated `.wav`
+  files in `assets/audio/` are produced locally by that script and carry no
+  third-party audio.
+* Chinese voice cues (`assets/audio/v-*.wav`) are synthesized locally with the
+  Windows SAPI voice (Microsoft Huihui) by `tools/gen-voice.js`.
+* Background music: the repository does **not** ship a BGM file. Drop any
+  loopable track you have the rights to at `assets/audio/bgm.mp3` and the game
+  will pick it up automatically.

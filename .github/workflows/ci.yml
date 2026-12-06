@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: 无头测试
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # 全部测试零依赖，直接 node 跑（tools/ci.js 内含语法检查与副本一致性检查）
+      - name: Run headless checks
+        run: node tools/ci.js
+
+  lint:
+    name: ESLint（建议性）
+    runs-on: ubuntu-latest
+    continue-on-error: true   # 规则集还在收紧阶段，先不做成硬门禁
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # 测试本身零依赖，只有这个 job 需要 eslint，所以用 npx 临时拉取
+      - run: npx --yes eslint@8.57.0 game.js js cloudfunctions/mj openDataContext tools

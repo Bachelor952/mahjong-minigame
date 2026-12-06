@@ -13,6 +13,10 @@ function MockAudio() {
 }
 MockAudio.prototype.play = function () { this.playCount++; this.stopped = false }
 MockAudio.prototype.stop = function () { this.stopped = true }
+// 真实 InnerAudioContext 有一组事件注册方法，mock 少了会让 audio.js 的初始化抛错
+MockAudio.prototype.onError = function (f) { this._onError = f }
+MockAudio.prototype.onCanplay = function (f) { this._onCanplay = f }
+MockAudio.prototype.onEnded = function (f) { this._onEnded = f }
 
 /** 每个用例用全新的 wx mock + 干净的模块缓存（audio.js 是 require 单例） */
 function freshEnv(storage) {
