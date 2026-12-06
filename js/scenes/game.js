@@ -895,6 +895,7 @@ GameScene.prototype.renderTopBar = function (ctx, L) {
   }
   if (ad.mode === 'cloud') parts.push('房间 ' + ad.code)
   parts.push('第 ' + (this.room.gamesPlayed || 1) + ' 局')
+  if (this.main.netDown) parts.push('⚠ 离线') // 断网时操作只会静默失败，顶栏挂个常驻标记
   widget.drawText(ctx, parts.join('  ·  '), L.W / 2, 17, { size: 13, color: COLOR.textDim, align: 'center' })
 }
 

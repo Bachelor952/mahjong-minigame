@@ -82,6 +82,7 @@ var _vpoolIdx = 0
 var _bgm = null   // BGM 独占实例：不进任何池——被音效抢占就是「整局没音乐」，量级不同
 var _bgmWanted = false  // 业务侧意图「应该放 BGM」，与「是否真的响了」解耦（资源未就绪时记意图）
 var _bgmStarted = false // 已把 play 发出去过（防止重复 play 从头打断）
+var _bgmBroken = false  // BGM 资源加载失败（仓库不带 bgm.mp3）：不再反复重试
 var _lastAt = {}  // id/事件 -> 上次播放时刻（节流）
 var _muted = false
 var _ok = false   // 音频环境是否可用（无 wx / 初始化失败则全程静默）
@@ -131,6 +132,8 @@ function init() {
     _bgm.src = '/assets/audio/bgm.mp3'
     _bgm.loop = true // 循环由实例自身维持，不靠监听结束再接（切后台漏一次结尾就断音乐）
     _bgm.volume = 0
+    // 背景音乐文件不入库（授权因曲而异）：没放 assets/audio/bgm.mp3 时只是没音乐，别冒错
+    if (_bgm.onError) _bgm.onError(function () { _bgmBroken = true; _bgmStarted = false })
     _ok = true
   } catch (e) {
     _ok = false
@@ -192,7 +195,7 @@ function playEvent(evt) {
 /** 请求播放 BGM（幂等）。启动时调用一次；首次自动起播被拦时由 ensureBgm 借手势重试 */
 function playBgm() {
   _bgmWanted = true
-  if (!_ok || _muted || _bgmStarted) return
+  if (!_ok || _muted || _bgmStarted || _bgmBroken) return
   try {
     _bgmStarted = true
     _bgm.volume = BGM_GAIN

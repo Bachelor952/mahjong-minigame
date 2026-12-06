@@ -26,6 +26,7 @@ function Main() {
   this.shareInfo = { title: '来一局麻将！', query: '' }
   this.pendingRoom = null      // 从分享卡片进入时的房间号
   this.avatars = {}            // url -> image|null|false
+  this.netDown = false         // 网络断开标记（牌桌右上角常驻提示用）
 
   // 触摸事件
   wx.onTouchStart(function (e) {
@@ -45,7 +46,16 @@ function Main() {
     if (res && res.query && res.query.room) self.pendingRoom = res.query.room
     if (self.scene && self.scene.onShow) self.scene.onShow(res)
     self.loadUserInfo()
+    self.checkNet() // 回前台时网络可能已经变了，主动问一次
   })
+
+  // 网络状态：断网时联机操作只会静默失败，必须在牌桌上说清楚
+  try {
+    if (wx.onNetworkStatusChange) wx.onNetworkStatusChange(function (r) {
+      self.setNetDown(!(r && r.isConnected) || (r && r.networkType === 'none'))
+    })
+  } catch (e) {}
+  this.checkNet()
 
   try {
     wx.showShareMenu({ withShareTicket: false })
@@ -151,6 +161,24 @@ Main.prototype.dispatchTouch = function (phase, e) {
 Main.prototype.switchScene = function (SceneClass, params) {
   if (this.scene && this.scene.destroy) this.scene.destroy()
   this.scene = new SceneClass(this, params)
+}
+
+/** 主动问一次网络类型（启动/回前台时）；拿不到就当没断，避免误报 */
+Main.prototype.checkNet = function () {
+  var self = this
+  try {
+    wx.getNetworkType({
+      success: function (r) { self.setNetDown(r && r.networkType === 'none') },
+      fail: function () {},
+    })
+  } catch (e) {}
+}
+
+Main.prototype.setNetDown = function (down) {
+  down = !!down
+  if (down === this.netDown) return
+  this.netDown = down
+  this.toast(down ? '网络已断开，联机操作会失败' : '网络已恢复')
 }
 
 Main.prototype.toast = function (msg) {

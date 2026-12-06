@@ -7,7 +7,7 @@
  *
  * 房间结构（存储/快照格式）：
  * {
- *   code: 'AB3D',            // 房间号（本地模式为 null）
+ *   code: 'K7M2QD',          // 房间号（本地模式为 null）
  *   ownerSeat: 0,            // 房主座位
  *   seats: [player|null x4], // player: {openid, nickname, avatar, isBot}
  *   gamesPlayed: 0,
@@ -78,6 +78,7 @@ var RULE = {
 }
 
 var CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+var CODE_LEN = 6 // 6 位（去掉易混的 0/1/I/L/O），集合权限为「所有用户可读」时，位数直接决定别人能不能猜中房间号
 var BOT_NAMES = ['阿福', '翠花', '老王', '秀兰', '大壮', '铁蛋']
 
 function botName(i) {
@@ -86,7 +87,7 @@ function botName(i) {
 
 function genRoomCode(rand) {
   var code = ''
-  for (var i = 0; i < 4; i++) {
+  for (var i = 0; i < CODE_LEN; i++) {
     code += CODE_CHARS[Math.floor((rand || Math.random)() * CODE_CHARS.length)]
   }
   return code

@@ -14,7 +14,9 @@ var LocalAdapter = require('../net/local.js')
 function MenuScene(main) {
   this.main = main
   this.busy = false
-  this.help = false
+  // 首次进入自动展开玩法说明：这套规则比常见麻将多几条，朋友第一局容易懵
+  this.help = !this.seenHelp()
+  this._firstRun = this.help
   var W = main.screenW
   var H = main.screenH
   var bw = Math.min(220, W * 0.24)
@@ -49,11 +51,21 @@ function MenuScene(main) {
   if (main.pendingRoom) {
     var code = main.pendingRoom
     main.pendingRoom = null
+    this.help = false // 从卡片直接进房间，别拿说明页挡路
     this.joinRoomWithCode(code, 'card')
   }
 }
 
 MenuScene.prototype.destroy = function () {}
+
+/** 是否已经看过玩法说明（拿不到 storage 就当看过，别反复弹窗挡路） */
+MenuScene.prototype.seenHelp = function () {
+  try { return wx.getStorageSync('seenHelp') === '1' } catch (e) { return true }
+}
+
+MenuScene.prototype.markHelpSeen = function () {
+  try { wx.setStorageSync('seenHelp', '1') } catch (e) {}
+}
 
 /** 音效开关：切到静音后连本次点击的反馈音都不响（fire 在 toggle 前播的） */
 MenuScene.prototype.toggleAudio = function () {
@@ -123,12 +135,12 @@ MenuScene.prototype.joinRoomByInput = function () {
     title: '加入房间',
     content: '',
     editable: true,
-    placeholderText: '请输入 4 位房间号',
+    placeholderText: '请输入 6 位房间号',
     confirmText: '加入',
   }).then(function (res) {
     if (!res.confirm) return
     var code = (res.content || '').trim().toUpperCase()
-    if (!/^[A-Z2-9]{4}$/.test(code)) {
+    if (!/^[A-Z2-9]{6}$/.test(code)) {
       widget.toast('房间号格式不正确')
       return
     }
@@ -158,6 +170,8 @@ MenuScene.prototype.onTouch = function (phase, x, y) {
   if (phase !== 'end') return
   if (this.help) {
     this.help = false
+    this._firstRun = false
+    this.markHelpSeen()
     return
   }
   if (this.busy) return
@@ -255,7 +269,7 @@ var HELP_LINES = [
   '连庄只做徽章展示，不加分。',
   '',
   '【联机】',
-  '创建房间拿房间号，朋友输入或点分享卡片加入；',
+  '创建房间拿 6 位房间号，朋友输入或点分享卡片加入；',
   '人不满可添加 AI；超时自动托管。',
 ]
 
@@ -287,7 +301,7 @@ MenuScene.prototype.renderHelp = function (ctx) {
       widget.drawText(ctx, halves[c][i], colX, yy, { size: 12, align: halves.length > 1 ? 'left' : 'center' })
     }
   }
-  widget.drawText(ctx, '（点击任意处关闭）', W / 2, py + ph - 14, { size: 11, color: COLOR.textDim, align: 'center' })
+  widget.drawText(ctx, this._firstRun ? '第一次玩？看完点任意处开始' : '（点击任意处关闭）', W / 2, py + ph - 14, { size: 11, color: COLOR.textDim, align: 'center' })
 }
 
 module.exports = MenuScene

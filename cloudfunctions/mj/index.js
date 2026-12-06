@@ -14,6 +14,9 @@
  *   gameAction {code, type, tile}    对局操作：discard/liang/peng/gang/pass/zimo/angang/bugang/tick（只能自摸胡）
  *
  * 数据库：集合 rooms，文档 _id = 房间号，客户端 watch 该文档获取实时状态
+ *
+ * 定时触发器：见 config.json（每 5 分钟）。对局推进原本只靠活客户端发 tick，四人全退到后台时会卡住，
+ * 由触发器每分钟兜底推进 + 清理僵尸房间文档。
  */
 
 const cloud = require('wx-server-sdk')
@@ -37,8 +40,12 @@ function fail(e) {
   return { ok: false, error: e && e.message ? e.message : String(e) }
 }
 
+const CODE_RE = /^[A-Z2-9]{6}$/
+
 function code0(event) {
-  return String(event.code || '').trim().toUpperCase()
+  const code = code0(event)
+  if (!CODE_RE.test(code)) throw engine.GameError('房间号格式不正确')
+  return code
 }
 
 function cleanPlayer(player, openid) {
@@ -117,8 +124,7 @@ async function createRoom(event, openid) {
 }
 
 async function joinRoom(event, openid) {
-  const code = String(event.code || '').trim().toUpperCase()
-  if (!/^[A-Z2-9]{4}$/.test(code)) throw engine.GameError('房间号格式不正确')
+  const code = code0(event)
   const player = cleanPlayer(event.player, openid)
   await withRoom(code, room => {
     // via: 'card'=点分享卡片（被踢者被挡）；'manual'=主动输房间号（被踢者放行，误踢救济）
@@ -130,7 +136,7 @@ async function joinRoom(event, openid) {
 }
 
 async function roomOp(event, openid, fn) {
-  const code = String(event.code || '').trim().toUpperCase()
+  const code = code0(event)
   const r = await withRoom(code, room => {
     const seat = engine.seatOfOpenid(room, openid)
     if (seat < 0) throw engine.GameError('你不在房间里')
@@ -141,7 +147,7 @@ async function roomOp(event, openid, fn) {
 }
 
 async function gameAction(event, openid) {
-  const code = String(event.code || '').trim().toUpperCase()
+  const code = code0(event)
   const type = String(event.type || '')
   const now = Date.now()
   await withRoom(code, room => {
@@ -158,9 +164,60 @@ async function gameAction(event, openid) {
   return { ok: true, code: code, openid: openid, room: res.data }
 }
 
+/**
+ * 定时触发器兜底扫描。
+ * 机器人行动与超时托管原本由「任意在线客户端每 0.5s 发一次 tick」驱动（见 README 联机架构），
+ * 四个人都切到后台/关了游戏时没人发 tick，这一局就冻在库里。这里每 5 分钟补一次——
+ * 只要还有任何人回到游戏，客户端 tick 立刻就会恢复推进，所以触发器只是兜底，顺带清库。
+ * 顺手删掉已解散和长期无更新的房间文档——rooms 集合只放活跃房间，否则历史文档会一直吃读次数。
+ */
+async function sweep(now) {
+  const STALE_MS = 24 * 3600 * 1000 // 一天没动静的房间视为已死
+  const res = await db.collection('rooms')
+    .field({
+      code: true, updatedAt: true, dissolveAt: true, dissolved: true, suspended: true,
+      seats: true, 'state.phase': true, 'state.turn': true, 'state.turnDeadline': true, 'state.claim': true,
+    })
+    .limit(100)
+    .get()
+  const rooms = res.data || []
+  let purged = 0
+  let advanced = 0
+  for (const room of rooms) {
+    const code = room && room.code
+    if (!code || !room.seats) continue
+    try {
+      if (room.dissolved || (room.updatedAt && now - room.updatedAt > STALE_MS)) {
+        await db.collection('rooms').doc(code).remove()
+        purged++
+        continue
+      }
+      if (room.suspended || !room.state) continue
+      if (room.state.phase === 'over') {
+        // 终局榜展示到点：正常由在线客户端调 dissolve，这里给再没人上线的房间兜底
+        if (room.dissolveAt && now >= room.dissolveAt) {
+          const d = await withRoom(code, r => engine.dissolveRoom(r))
+          if (d && d.remove) await db.collection('rooms').doc(code).remove()
+          advanced++
+        }
+        continue
+      }
+      if (engine.needsTick(room, now)) {
+        await withRoom(code, r => engine.applyAction(r, -1, { type: 'tick' }, { now: now, rand: Math.random }))
+        advanced++
+      }
+    } catch (e) {
+      // 单个房间出错不影响其他房间
+    }
+  }
+  return { ok: true, scanned: rooms.length, advanced: advanced, purged: purged }
+}
+
 exports.main = async (event) => {
   try {
     await ensureCollection()
+    // 定时触发器调用：无 action，按 OPENID 也没意义
+    if (event && (event.Type === 'Timer' || event.TriggerName)) return await sweep(Date.now())
     const { OPENID } = cloud.getWXContext()
     switch (event.action) {
       case 'createRoom':
