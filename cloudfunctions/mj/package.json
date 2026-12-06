@@ -1,0 +1,9 @@
+{
+  "name": "mj",
+  "version": "1.0.0",
+  "description": "麻将联机云函数：房间管理 + 对局状态机",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,21 @@
+# 依赖（云函数依赖请用「上传并部署：云端安装依赖」，不必入库）
+node_modules/
+
+# 微信开发者工具本地私有配置
+project.private.config.json
+
+# Claude Code 本地权限配置
+.claude/settings.local.json
+
+# 临时产物 / 日志
+*.log
+npm-debug.log*
+tmp/
+dist/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
