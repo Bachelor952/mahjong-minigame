@@ -21,9 +21,6 @@ function read(p) {
   try { return fs.readFileSync(p, 'utf8') } catch (e) { return null }
 }
 
-// 云函数那份如果已有来源标注行，复制时保留
-const BANNER = '// 本文件由 js/mahjong/%s 同步而来（node tools/sync.js --apply），请勿单独修改\n'
-
 let bad = []
 const changed = []
 

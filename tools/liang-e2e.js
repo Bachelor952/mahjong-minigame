@@ -14,10 +14,6 @@ function T() {
   return r
 }
 
-function names(idxs) {
-  return Array.prototype.slice.call(arguments).map(function (i) { return core.tileName(core.anyTileOfIndex(i)) }).join(' ')
-}
-
 function mkScene(handIdxs, drawnIdx, opts) {
   opts = opts || {}
   var room = engine.createRoom({ openid: 'me', nickname: '我', avatar: '', isBot: false }, { now: 0 })

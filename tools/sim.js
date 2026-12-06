@@ -388,11 +388,6 @@ console.log('== 杠与流局 ==')
     engine.startGame(room, { now: 0, rand: Math.random })
     return room
   }
-  function expectGameError2(fn, msg) {
-    let threw = false
-    try { fn() } catch (e) { threw = e.isGameError === true }
-    assert(threw, msg)
-  }
   // 无对子的中张填充手牌，保证特定弃牌不引发碰/杠
   const FILLER = [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
   const ctx2 = { now: 1000, rand: Math.random }

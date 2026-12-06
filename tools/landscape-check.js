@@ -5,7 +5,6 @@
  */
 global.wx = { vibrateShort: function () {}, showToast: function () {}, showModal: function () {} }
 var engine = require('../js/mahjong/engine.js')
-var core = require('../js/mahjong/core.js')
 var GameScene = require('../js/scenes/game.js')
 
 var SIZES = [[800, 375], [667, 375], [920, 400]]

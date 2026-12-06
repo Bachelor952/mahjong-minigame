@@ -232,13 +232,8 @@ var SFX = {
   liang: liang(),
   firstcircle: firstcircle(),
 }
-
-// 播放端相对音量（js/audio.js perGain 与此对应）
-var PER_GAIN = {
-  clack: 0.9, draw: 0.55, tap: 0.6, tickd: 0.5,
-  peng: 1.0, gang: 1.0, angang: 1.0, bugang: 1.0,
-  liang: 0.75, zimo: 0.85, sad: 0.8, shuffle: 0.8, firstcircle: 0.7,
-}
+// 播放端相对音量在 js/audio.js 的 PER_GAIN（出牌 0.9 / 摸牌 0.55 / 按钮 0.6 / 滴答 0.5 /
+// 碰杠类 1.0 / 亮牌 0.75 / 自摸 0.85 / 流局 0.8 / 第一圈 0.7）；生成本身不做相对衰减
 
 var total = 0
 for (var name in SFX) {
